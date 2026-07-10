@@ -9,7 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
 <div id="map"></div>
@@ -83,7 +83,7 @@
     <form id="price-form">
       <div class="field-row">
         <select id="fuel-select" required></select>
-        <input id="price-input" type="number" step="0.01" min="1" max="200" placeholder="Цена, ₽" required />
+        <input id="price-input" type="number" step="0.01" min="30" max="150" placeholder="Цена, ₽" required />
       </div>
       <button type="submit" class="btn-primary">Сообщить цену</button>
     </form>
@@ -92,6 +92,6 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

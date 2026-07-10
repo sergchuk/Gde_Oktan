@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS prices (
     station_id INTEGER NOT NULL REFERENCES stations(id) ON DELETE CASCADE,
     fuel_type TEXT NOT NULL,
     price REAL NOT NULL,
-    reported_at TEXT NOT NULL DEFAULT (datetime('now'))
+    reported_at TEXT NOT NULL DEFAULT (datetime('now')),
+    client_id TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_prices_station_fuel ON prices(station_id, fuel_type, reported_at DESC);
@@ -52,6 +53,10 @@ def init_db():
         columns = {row["name"] for row in conn.execute("PRAGMA table_info(stations)")}
         if "station_ref" not in columns:
             conn.execute("ALTER TABLE stations ADD COLUMN station_ref TEXT")
+
+        price_columns = {row["name"] for row in conn.execute("PRAGMA table_info(prices)")}
+        if "client_id" not in price_columns:
+            conn.execute("ALTER TABLE prices ADD COLUMN client_id TEXT")
 
 
 if __name__ == "__main__":

@@ -56,6 +56,16 @@ const favoritesBtn = document.getElementById("favorites-btn");
 const favoritesCount = document.getElementById("favorites-count");
 
 const FAVORITES_KEY = "gdebenzin:favorites";
+const CLIENT_ID_KEY = "gdebenzin:client-id";
+
+function getClientId() {
+  let id = localStorage.getItem(CLIENT_ID_KEY);
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem(CLIENT_ID_KEY, id);
+  }
+  return id;
+}
 
 function loadFavorites() {
   try {
@@ -120,23 +130,35 @@ function formatAge(isoString) {
 
 function cheapestLabel(station) {
   const values = Object.values(station.prices);
-  if (values.length === 0) return { text: "Добавить цену", hasPrice: false };
+  if (values.length === 0) return { text: "нет цены", hasPrice: false };
   const min = values.reduce((a, b) => (a.price < b.price ? a : b));
-  return { text: `от ${min.price.toFixed(2)} ₽`, hasPrice: true };
+  return { text: min.price.toFixed(2), hasPrice: true };
 }
 
-function makePinIcon(label, hasPrice, color) {
-  const style = hasPrice ? ` style="background:${color}"` : "";
+function makePinIcon(label, hasPrice, color, brandInitial) {
+  if (hasPrice) {
+    return L.divIcon({
+      className: "",
+      html: `<div class="fuel-pin">
+        <span class="fuel-pin__brand" style="background:${color}">${brandInitial}</span>
+        <span class="fuel-pin__price">${label}</span>
+      </div>`,
+      iconSize: [0, 0],
+    });
+  }
   return L.divIcon({
     className: "",
-    html: `<div class="fuel-pin${hasPrice ? "" : " no-price"}"${style}>${label}</div>`,
+    html: `<div class="fuel-pin fuel-pin--empty">
+      <span class="fuel-pin__brand fuel-pin__brand--empty" style="border-color:${color}">${brandInitial}</span>
+    </div>`,
     iconSize: [0, 0],
   });
 }
 
 function renderMarker(station) {
   const { text, hasPrice } = cheapestLabel(station);
-  const icon = makePinIcon(text, hasPrice, brandColor(station.brand));
+  const brandInitial = (station.brand || "?").trim().charAt(0).toUpperCase();
+  const icon = makePinIcon(text, hasPrice, brandColor(station.brand), brandInitial);
   let marker = markers.get(station.id);
   if (marker) {
     marker.setIcon(icon);
@@ -245,11 +267,13 @@ async function openSheet(stationId) {
       .map((p) => {
         const ageMs = Date.now() - new Date(p.reported_at).getTime();
         const stale = ageMs > 1000 * 60 * 60 * 24 * 3;
+        const sampleNote =
+          p.sample_size > 1 ? `по ${p.sample_size} отчётам` : "по 1 отчёту";
         return `<div class="price-row${stale ? " stale" : ""}">
           <span class="fuel-name">${p.fuel_type}</span>
           <span>
             <span class="price-value">${p.price.toFixed(2)} ₽</span>
-            <span class="price-age">${formatAge(p.reported_at)}</span>
+            <span class="price-age">${sampleNote} · ${formatAge(p.reported_at)}</span>
           </span>
         </div>`;
       })
@@ -287,7 +311,7 @@ priceForm.addEventListener("submit", async (e) => {
     const res = await fetch(`${API_BASE}/stations/${currentStation.id}/prices`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fuel_type, price }),
+      body: JSON.stringify({ fuel_type, price, client_id: getClientId() }),
     });
     if (!res.ok) throw new Error((await res.json()).detail || "Ошибка");
     const updated = await res.json();
