@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#1a1d21" />
+<title>Где бензин — Воронеж</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="map"></div>
+
+<button id="locate-btn" title="Моё местоположение" aria-label="Моё местоположение">
+  <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12 8a4 4 0 100 8 4 4 0 000-8zm9-1h-2.06A7.002 7.002 0 0013 1.06V-1h-2v2.06A7.002 7.002 0 004.06 8H2v2h2.06A7.002 7.002 0 0011 16.94V19h2v-2.06A7.002 7.002 0 0019.94 10H22V8h-1zm-8 8a5 5 0 110-10 5 5 0 010 10z"/></svg>
+</button>
+
+<button id="favorites-btn" title="Избранные заправки" aria-label="Избранные заправки">
+  <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+  <span id="favorites-count" class="badge hidden">0</span>
+</button>
+
+<button id="filter-btn" title="Фильтры" aria-label="Фильтры">
+  <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 5h18v2H3V5zm4 6h10v2H7v-2zm4 6h2v2h-2v-2z"/></svg>
+  <span id="filter-count" class="badge hidden">0</span>
+</button>
+
+<div id="filter-panel" class="filter-panel hidden">
+  <div class="filter-panel__header">
+    <h3>Фильтры</h3>
+    <button id="filter-close" aria-label="Закрыть">&times;</button>
+  </div>
+  <div class="filter-section">
+    <label class="switch-row">
+      <span>Только с ценами</span>
+      <input type="checkbox" id="filter-has-price" />
+    </label>
+    <label class="switch-row">
+      <span>Только избранные</span>
+      <input type="checkbox" id="filter-favorites-only" />
+    </label>
+  </div>
+  <div class="filter-section">
+    <p class="filter-section__title">Вид топлива</p>
+    <select id="filter-fuel">
+      <option value="">Любой</option>
+    </select>
+  </div>
+  <div class="filter-section">
+    <p class="filter-section__title">Бренд</p>
+    <div id="filter-brands" class="brand-checkbox-list"></div>
+  </div>
+  <button id="filter-reset" class="btn-secondary">Сбросить фильтры</button>
+</div>
+
+<div id="sheet" class="sheet hidden">
+  <div class="sheet-handle"></div>
+  <div class="sheet-content">
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheet-title">—</h2>
+        <p id="sheet-address" class="muted">—</p>
+        <p id="sheet-distance" class="muted hidden"></p>
+      </div>
+      <div class="sheet-header__actions">
+        <button id="sheet-favorite" aria-label="В избранное">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </button>
+        <button id="sheet-close" aria-label="Закрыть">&times;</button>
+      </div>
+    </div>
+
+    <a id="sheet-route" class="btn-route" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M21.71 11.29l-9-9a1 1 0 00-1.42 0l-9 9a1 1 0 000 1.42l9 9a1 1 0 001.42 0l9-9a1 1 0 000-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 011-1h5V7.5l3.5 3.5z"/></svg>
+      Построить маршрут
+    </a>
+
+    <div id="sheet-prices" class="price-list"></div>
+
+    <form id="price-form">
+      <div class="field-row">
+        <select id="fuel-select" required></select>
+        <input id="price-input" type="number" step="0.01" min="1" max="200" placeholder="Цена, ₽" required />
+      </div>
+      <button type="submit" class="btn-primary">Сообщить цену</button>
+    </form>
+    <p id="form-status" class="muted"></p>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
