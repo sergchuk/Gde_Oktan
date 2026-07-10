@@ -1,12 +1,13 @@
 const API_BASE = location.origin + "/api";
 const VORONEZH_CENTER = [51.6720, 39.1843];
 
-const map = L.map("map", { zoomControl: false }).setView(VORONEZH_CENTER, 12);
+const map = L.map("map", { zoomControl: false, attributionControl: false }).setView(VORONEZH_CENTER, 12);
 L.control.zoom({ position: "bottomright" }).addTo(map);
+L.control.attribution({ prefix: false, position: "bottomright" }).addTo(map);
 L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
   maxZoom: 20,
   subdomains: "abcd",
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
 }).addTo(map);
 
 const BRAND_COLORS = {
